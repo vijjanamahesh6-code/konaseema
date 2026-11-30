@@ -198,7 +198,8 @@ async function sendOrder(){
   const result=await response.json().catch(()=>({}));
   if(!response.ok||!result.success){throw new Error(result.error||"We could not place your order. Please try again.")}
   cart=[];save();
-  $("#drawerContent").innerHTML=`<div class="empty"><h3>Thank you for your order!</h3><p>Your order number is <strong>${String(result.order.order_number).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}</strong>.</p><p>Order total: <strong>${money(Number(result.order.total_amount))}</strong></p><p>Our team will contact you to confirm delivery charges and payment details.</p><p>Order status: Pending</p></div>`;
+  $("#drawerContent").innerHTML=`<div class="empty"><h3>Thank you for your order!</h3><p>Your order number is <strong>${String(result.order.order_number).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}</strong>.</p><p>Order total: <strong>${money(Number(result.order.total_amount))}</strong></p><p>Our team will contact you to confirm delivery charges and payment details.</p><p>Order status: Pending</p><p><a href="track.html">Track your order</a>
+</div>`;
   toast("Your order was placed successfully!");
  }catch(error){
   console.error("Order submission:",error);
