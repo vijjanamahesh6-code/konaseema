@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Track Your Order | Konaseema Parampara</title>
+<style>
+body{margin:0;background:#fbf5e8;color:#263326;font-family:Arial,sans-serif}
+main{max-width:480px;margin:65px auto;padding:25px}
+.card{background:#fffaf0;padding:28px;border-radius:18px;border:1px solid #e8ddc8;box-shadow:0 8px 25px #493b1710}
+h1{color:#15552f;margin-top:0}
+p{line-height:1.5;color:#777}
+label{display:block;margin:16px 0 6px;font-weight:bold}
+input{width:100%;box-sizing:border-box;padding:13px;border:1px solid #d8cdb7;border-radius:9px;font-size:16px}
+button{width:100%;padding:14px;margin-top:20px;background:#15552f;color:white;border:0;border-radius:10px;font-size:16px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6}
+#result{margin-top:22px}
+.status{padding:14px;background:#f2e7ce;border-radius:10px;margin:12px 0}
+.item{padding:10px 0;border-bottom:1px solid #e8ddc8}
+.back{display:block;margin-top:20px;color:#15552f;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<div class="card">
+<h1>Track Your Order</h1>
+<p>Enter your order number and the 10-digit phone number used during checkout.</p>
+
+<form id="trackingForm">
+<label for="orderNumber">Order Number</label>
+<input id="orderNumber" placeholder="Example: KP-1001" required>
+
+<label for="phone">Registered Phone Number</label>
+<input id="phone" type="tel" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit mobile number" required>
+
+<button id="trackButton" type="submit">Track My Order</button>
+</form>
+
+<div id="result" aria-live="polite"></div>
+<a class="back" href="./">← Back to Konaseema Parampara</a>
+</div>
+</main>
+
+<script>
+const SUPABASE_URL = "https://whezjtltyjgquowqupgj.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tfmUHRpI-HUg6TrnSgkUfw_G_WVhYOe";
+
+const form = document.getElementById("trackingForm");
+const result = document.getElementById("result");
+const button = document.getElementById("trackButton");
+
+function safeText(value) {
+  const el = document.createElement("span");
+  el.textContent = String(value ?? "");
+  return el.innerHTML;
+}
+
+function statusLabel(status) {
+  const labels = {
+    new: "New",
+    confirmed: "Confirmed",
+    preparing: "Preparing",
+    shipped: "Dispatched",
+    delivered: "Delivered",
+    cancelled: "Cancelled"
+  };
+  return labels[status] || status;
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  result.textContent = "";
+  button.disabled = true;
+  button.textContent = "Checking order...";
+
+  try {
+    const response = await fetch(
+      SUPABASE_URL + "/functions/v1/track-order",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_PUBLISHABLE_KEY
+        },
+        body: JSON.stringify({
+          orderNumber: document.getElementById("orderNumber").value.trim(),
+          phone: document.getElementById("phone").value.trim()
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.order) {
+      throw new Error(data.error || "Unable to find your order.");
+    }
+
+    const order = data.order;
+    const date = new Date(order.created_at);
+
+    result.innerHTML = `
+      <h2>Order Details</h2>
+      <div class="status">
+        <strong>Order:</strong> ${safeText(order.order_number)}<br>
+        <strong>Status:</strong> ${safeText(statusLabel(order.order_status))}<br>
+        <strong>Placed:</strong> ${safeText(date.toLocaleString("en-IN"))}
+      </div>
+      <h3>Items Ordered</h3>
+      ${(order.items || []).map(item => `
+        <div class="item">
+          <strong>${safeText(item.product_name)}</strong><br>
+          ${safeText(item.pack_size)} × ${safeText(item.quantity)}
+        </div>
+      `).join("")}
+    `;
+  } catch (error) {
+    result.textContent = error.message || "Something went wrong. Please try again.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Track My Order";
+  }
+});
+</script>
+</body>
+</html>
