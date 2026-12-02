@@ -219,6 +219,23 @@ async function sendOrder(){
   const result=await response.json().catch(()=>({}));
   if(!response.ok||!result.success){throw new Error(result.error||"We could not place your order. Please try again.")}
   cart=[];save();
+  try {
+  const savedOrders = JSON.parse(
+    localStorage.getItem("kp_recent_orders") || "[]"
+  );
+
+  const orderNumber = result.order.order_number;
+
+  if (orderNumber && !savedOrders.includes(orderNumber)) {
+    savedOrders.unshift(orderNumber);
+    localStorage.setItem(
+      "kp_recent_orders",
+      JSON.stringify(savedOrders.slice(0, 10))
+    );
+  }
+} catch (error) {
+  console.warn("Could not save recent order:", error);
+}
   $("#drawerContent").innerHTML=`<div class="empty">
 <h3>Thank you for your order!</h3>
 <p>Your order number is <strong>${String(result.order.order_number).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]))}</strong>.</p>
