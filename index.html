@@ -169,30 +169,62 @@ function toggleWish(id){wishlist=wishlist.includes(id)?wishlist.filter(x=>x!==id
 function openDrawer(type){$("#drawerTitle").textContent=type==="cart"?"Your Bag":"Your Wishlist";$("#drawerContent").innerHTML=type==="cart"?cartHTML():wishHTML();$("#drawerBackdrop").classList.add("open");document.body.style.overflow="hidden"}
 function closeDrawer(){$("#drawerBackdrop").classList.remove("open");document.body.style.overflow=""}
 function cartHTML(){
- if(!cart.length)return '<div class="empty">Your bag is empty.<br>Explore our pickles and add your favourites.</div><a class="cta" href="#shop" onclick="closeDrawer()">Explore pickles →</a>';
+  if(!cart.length)return '<div class="empty">Your bag is empty.<br>Explore our pickles and add your favourites.</div><a class="cta" href="#shop" onclick="closeDrawer()">Explore pickles →</a>';
 
- let subtotal=0;
- const rows=cart.map((x,i)=>{
-  const p=products.find(p=>p.id===x.id);
-  const price=p.prices[x.size]||0;
-  subtotal+=price*x.qty;
-  return `<div class="cart-item"><img src="${p.img}" alt=""><div><strong>${p.name}</strong><small>${x.size===1000?"1 kg":x.size+" g"} · ${price?money(price):"Price pending"}</small><div class="qty"><button data-qty="${i}" data-delta="-1">−</button><b>${x.qty}</b><button data-qty="${i}" data-delta="1">+</button><button class="remove" data-remove="${i}">Remove</button></div></div><b>${price?money(price*x.qty):"—"}</b></div>`;
- }).join("");
+  let subtotal=0;
+  const rows=cart.map((x,i)=>{
+    const p=products.find(p=>p.id===x.id);
+    const price=p.prices[x.size]||0;
+    subtotal+=price*x.qty;
+    return `<div class="cart-item"><img src="${p.img}" alt=""><div><strong>${p.name}</strong><small>${x.size===1000?"1 kg":x.size+" g"} · ${price?money(price):"Price pending"}</small><div class="qty"><button data-qty="${i}" data-delta="-1">−</button><b>${x.qty}</b><button data-qty="${i}" data-delta="1">+</button><button class="remove" data-remove="${i}">Remove</button></div></div><b>${price?money(price*x.qty):"—"}</b></div>`;
+  }).join("");
 
- const deliveryCharge = subtotal < 999 ? 100 : 0;
- const finalTotal = subtotal + deliveryCharge;
+  const deliveryCharge = subtotal < 999 ? 100 : 0;
+  const finalTotal = subtotal + deliveryCharge;
 
- return `${rows}
- <div class="cart-total"><span>Product subtotal</span><span>${PRICE_STATUS==="ready"?money(subtotal):"To be confirmed"}</span></div>
- <div class="cart-total"><span>Delivery charge</span><span>${PRICE_STATUS==="ready"?(deliveryCharge===0?"FREE":money(deliveryCharge)):"To be confirmed"}</span></div>
- <div class="cart-total"><strong>Final total</strong><strong>${PRICE_STATUS==="ready"?money(finalTotal):"To be confirmed"}</strong></div>
- <div class="note">Free delivery on product orders of ₹999 or above across India. Orders below ₹999 have a ₹100 delivery charge.</div>
- <div class="checkout">
- <input id="custName" placeholder="Your name" autocomplete="name">
- <input id="custPhone" placeholder="Your contact number" inputmode="tel" autocomplete="tel">
- <textarea id="custAddress" placeholder="Complete delivery address"></textarea>
- <button class="whatsapp-order" id="sendOrder">Place Order</button>
- </div>`;
+  return `${rows}
+  <div class="cart-total"><span>Product subtotal</span><span>${PRICE_STATUS==="ready"?money(subtotal):"To be confirmed"}</span></div>
+  <div class="cart-total"><span>Delivery charge</span><span>${PRICE_STATUS==="ready"?(deliveryCharge===0?"FREE":money(deliveryCharge)):"To be confirmed"}</span></div>
+  <div class="cart-total"><strong>Final total</strong><strong>${PRICE_STATUS==="ready"?money(finalTotal):"To be confirmed"}</strong></div>
+  <div class="note">Free delivery on product orders of ₹999 or above across India. Orders below ₹999 have a ₹100 delivery charge.</div>
+
+  <div style="margin-top:18px;padding:16px;background:#fffaf0;border:1px solid #e8ddc8;border-radius:14px">
+    <strong style="display:block;color:#103d25;margin-bottom:12px;font-size:16px">Payment Methods</strong>
+
+    <div style="padding:13px;border:1px solid #e8ddc8;border-radius:11px;margin-bottom:10px;background:#fff">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:25px">📱</span>
+        <strong style="color:#263326">UPI Payments</strong>
+        <span style="margin-left:auto;background:#fff0d1;color:#805b17;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:bold">COMING SOON</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px">
+        <span style="background:#f1e9ff;color:#54218a;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:bold">PhonePe</span>
+        <span style="background:#e9f1ff;color:#2454a0;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:bold">Google Pay</span>
+        <span style="background:#e7f5ff;color:#17618c;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:bold">Paytm</span>
+      </div>
+    </div>
+
+    <div style="padding:13px;border:1px solid #e8ddc8;border-radius:11px;background:#fff">
+      <div style="display:flex;align-items:center;gap:10px">
+        <span style="font-size:25px">💳</span>
+        <strong style="color:#263326">Credit / Debit Cards</strong>
+        <span style="margin-left:auto;background:#fff0d1;color:#805b17;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:bold">COMING SOON</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:12px">
+        <span style="background:#f1f1f1;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:bold">VISA</span>
+        <span style="background:#f1f1f1;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:bold">Mastercard</span>
+        <span style="background:#f1f1f1;padding:7px 10px;border-radius:7px;font-size:12px;font-weight:bold">RuPay</span>
+      </div>
+    </div>
+    <p style="font-size:12px;color:#777;margin:12px 0 0">Online payments are being prepared. Our team will contact you with payment details after receiving your order.</p>
+  </div>
+
+  <div class="checkout">
+    <input id="custName" placeholder="Your name" autocomplete="name">
+    <input id="custPhone" placeholder="Your contact number" inputmode="tel" autocomplete="tel">
+    <textarea id="custAddress" placeholder="Complete delivery address"></textarea>
+    <button class="whatsapp-order" id="sendOrder">Place Order</button>
+  </div>`;
 }
 function wishHTML(){const items=products.filter(p=>wishlist.includes(p.id));if(!items.length)return '<div class="empty">Your wishlist is empty. Tap ♡ on a pickle to save it here.</div>';return items.map(p=>`<div class="cart-item"><img src="${p.img}" alt=""><div><strong>${p.name}</strong><small>Pickle · ${p.cat==="veg"?"Veg":"Non-veg"}</small><div class="qty"><button data-wish-add="${p.id}">Add to bag</button><button class="remove" data-wish-remove="${p.id}">Remove</button></div></div></div>`).join("")}
 function whatsappUrl(message){if(!/^91\d{10}$/.test(WHATSAPP_NUMBER)){toast("WhatsApp business number will be connected after you share it.");return null}return "https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(message)}
