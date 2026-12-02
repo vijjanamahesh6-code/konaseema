@@ -53,6 +53,43 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_tfmUHRpI-HUg6TrnSgkUfw_G_WVhYOe
 const form = document.getElementById("trackingForm");
 const result = document.getElementById("result");
 const button = document.getElementById("trackButton");
+  const recentOrdersList = document.getElementById("recentOrdersList");
+
+function showRecentOrders() {
+  recentOrdersList.innerHTML = "";
+
+  let savedOrders = [];
+
+  try {
+    savedOrders = JSON.parse(
+      localStorage.getItem("kp_recent_orders") || "[]"
+    );
+  } catch (error) {
+    savedOrders = [];
+  }
+
+  if (!Array.isArray(savedOrders) || savedOrders.length === 0) {
+    recentOrdersList.textContent =
+      "No saved orders found on this browser yet.";
+    return;
+  }
+
+  savedOrders.forEach(orderNumber => {
+    const orderButton = document.createElement("button");
+    orderButton.type = "button";
+    orderButton.textContent = "Select " + orderNumber;
+
+    orderButton.addEventListener("click", () => {
+      document.getElementById("orderNumber").value = orderNumber;
+      document.getElementById("phone").focus();
+    });
+
+    recentOrdersList.appendChild(orderButton);
+  });
+}
+
+showRecentOrders();
+
 
 function safeText(value) {
   const el = document.createElement("span");
